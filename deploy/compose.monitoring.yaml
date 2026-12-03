@@ -1,0 +1,22 @@
+services:
+  kuma:
+    image: louislam/uptime-kuma:2.5.13-slim
+    container_name: project-kuma
+    restart: unless-stopped
+    ports:
+      - "127.0.0.1:3001:3001"
+    environment:
+      UPTIME_KUMA_DB_TYPE: sqlite
+    volumes:
+      - /home/ubuntu/project-doctor/kuma-data:/app/data
+    networks:
+      - web
+    mem_limit: 512m
+    logging:
+      driver: json-file
+      options:
+        max-size: "5m"
+        max-file: "3"
+networks:
+  web:
+    external: true

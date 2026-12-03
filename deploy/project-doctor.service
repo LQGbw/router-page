@@ -1,0 +1,15 @@
+[Unit]
+Description=Project Harbor local monitoring and evidence collector
+After=network-online.target project-beszel.service project-hub.service
+[Service]
+User=ubuntu
+ExecStart=/usr/bin/python3 /home/ubuntu/project-doctor/collector.py
+Restart=always
+RestartSec=5
+MemoryMax=128M
+NoNewPrivileges=true
+PrivateTmp=true
+ProtectSystem=strict
+ReadWritePaths=/home/ubuntu/project-hub/data
+[Install]
+WantedBy=multi-user.target

@@ -1,0 +1,14 @@
+[Unit]
+Description=Project Harbor isolated recovery drill
+After=network-online.target docker.service
+[Service]
+User=ubuntu
+ExecStart=/usr/bin/python3 /home/ubuntu/project-doctor/canary.py
+Restart=always
+RestartSec=5
+NoNewPrivileges=true
+ProtectSystem=strict
+PrivateTmp=true
+MemoryMax=64M
+[Install]
+WantedBy=multi-user.target

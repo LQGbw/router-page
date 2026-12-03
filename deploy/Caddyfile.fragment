@@ -1,0 +1,11 @@
+# Merge inside the existing HTTPS site block.
+# Existing authentication MUST cover /hub and /hub/*, including its API.
+# This fragment deliberately contains no production credential or certificate.
+redir /hub /hub/ 308
+handle /hub/api/* {
+    reverse_proxy 172.21.0.1:3118
+}
+handle_path /hub/* {
+    root * /srv/sites/project-hub
+    file_server
+}

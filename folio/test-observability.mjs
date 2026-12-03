@@ -1,0 +1,11 @@
+import fs from 'node:fs';import os from 'node:os';import path from 'node:path';import assert from 'node:assert/strict';import http from 'node:http';
+const dir=fs.mkdtempSync(path.join(os.tmpdir(),'folio-health-'));process.env.FOLIO_DATA_DIR=dir;fs.writeFileSync(path.join(dir,'notes.json'),'[]');
+await import('./observability.mjs');
+const server=http.createServer((req,res)=>{res.statusCode=400;res.end(JSON.stringify({error:'upstream 401 SECRET-API-KEY https://private.example/article'}));});
+await new Promise(r=>server.listen(0,'127.0.0.1',r));const base='http://127.0.0.1:'+server.address().port;
+assert.equal((await fetch(base+'/folio/api/health')).status,200);
+fs.writeFileSync(path.join(dir,'notes.json'),'broken');assert.equal((await fetch(base+'/folio/api/health')).status,503);assert.equal((await fetch(base+'/folio/api/health/live')).status,200);
+fs.writeFileSync(path.join(dir,'notes.json'),'[]');assert.equal((await fetch(base+'/folio/api/health')).status,200);
+const r=await fetch(base+'/folio/api/ask?token=SECRET',{method:'POST'});assert.ok(r.headers.get('x-request-id'));await r.text();
+const data=fs.readFileSync(path.join(dir,'observability/events.jsonl'),'utf8');assert.ok(data.includes('upstream_auth_or_access'));assert.ok(!data.includes('SECRET'));assert.ok(!data.includes('private.example'));
+await new Promise(r=>server.close(r));fs.rmSync(dir,{recursive:true});console.log('PASS health down/recovery, liveness, request ID, secret redaction');

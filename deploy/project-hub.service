@@ -1,0 +1,16 @@
+[Unit]
+Description=Project Harbor shared catalog
+After=network-online.target docker.service
+Requires=docker.service
+[Service]
+User=ubuntu
+WorkingDirectory=/home/ubuntu/project-hub
+ExecStart=/usr/bin/python3 /home/ubuntu/project-hub/server.py
+Restart=on-failure
+NoNewPrivileges=true
+ProtectSystem=strict
+ProtectHome=read-only
+ReadWritePaths=/home/ubuntu/project-hub/data
+PrivateTmp=true
+[Install]
+WantedBy=multi-user.target
